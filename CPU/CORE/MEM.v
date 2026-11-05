@@ -22,9 +22,6 @@ module MEM (
     output reg [`DATA_WIDTH-1:0] wb_result_out,
     output reg [`DATA_WIDTH-1:0] pc_4_out
 );
-//Buraya D_cache ekledim ancak tam olarak bizim tasarıma uymuyor sanırım 
-// bunun için ne yapmamız gerekir onu bilmiyorum. 
-// Mesela eğer bir veriyolu içerisine koyarsak sistem yavaşlar mı?
 wire [`DATA_WIDTH-1:0] mem_result_out_temp;
 
 D_CACHE D_CACHE (
@@ -36,6 +33,24 @@ D_CACHE D_CACHE (
     .w_addr(execute_result_in),
     .r_addr(execute_result_in),
     .data_out(mem_result_out_temp)
+);
+
+D_CACHE D_CACHE(
+    .clk  (),
+    .reset(),
+    .mem_ack(),
+    .mem_ready(),
+    .mem_rdata(),
+    .memory_addr(),
+    .mem_wdata(),
+    .mem_req(),
+    .mem_we(),
+    .data_in_cpu(),
+    .cpu_addr(),
+    .cpu_funct3(),
+    .cpu_we(),
+    .stall(),
+    .data_out_cpu()
 );
 
 always @(posedge clk) begin
