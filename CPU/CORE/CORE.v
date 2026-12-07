@@ -4,12 +4,14 @@ module CORE (
     input clk,
     input reset,
     // Program loader interface
-    input loader_we,
-    input load_done,
-    input [`DATA_WIDTH-1:0] loader_addr,
-    input [`DATA_WIDTH-1:0] loader_data,
+    input stall,
+    input [`DATA_WIDTH-1:0] data_in,
     input cpu_halt,
-    output [15:0] mem_out_data
+    output cpu_req,
+    output cpu_we,
+    output [`FUNCT3_WIDTH-1:0] funct3,
+    output [`DATA_WIDTH-1:0] data_out,
+    output [`CACHE_ADDRESS-1:0] addr,
 );
 
 //FETCH wiring
@@ -56,6 +58,8 @@ wire mem_writeD;
 wire exception;
 wire branch;
 wire jump;
+wire req;
+wire we;
 
 //EXECUTE wiring
 wire [`DATA_WIDTH-1:0] pc_4_outE;
@@ -169,6 +173,8 @@ DECODE DECODE(
    .exception(exception),
    .branch(branch),
    .jump(jump),
+   .req(req),
+   .cpu_we(we),
    .rs1D(rs1D_wire),
    .rs2D(rs2D_wire)
 );
@@ -198,6 +204,8 @@ EXECUTE EXECUTE(
     .funct3_in(funct3_out_decode),
     .branch(branch),
     .jump(jump),
+    .req_dx(req),
+    .we_dx(we),
     .forwardA(forwardA),
     .forwardB(forwardB),
     .pc_4_out(pc_4_outE),
@@ -208,6 +216,8 @@ EXECUTE EXECUTE(
     .rdM(rdM),
     .pc_target_out(branch_target),
     .pc_src(pc_src),
+    .req_xm(cpu_req),
+    .we_xm(cpu_we),
     .reg_writeM(reg_writeM),
     .mem_writeM(mem_writeM),
     .wb_controlM(wb_cntrlM),
@@ -220,13 +230,11 @@ MEM MEM(
     .clk(clk),
     .reset(reset),
     .execute_result_in(result_out),
-    .mem_write_data(mem_write_data),
     .wb_controlM(wb_cntrlM),
     .reg_write(reg_writeM),
-    .mem_write(mem_writeM),
     .pc_4(pc_4_outE),
     .rdM(rdM),
-    .funct3_in(funct3_out_execute),
+    .mem_result_in(data_in),
     .rdM_hazard_out(rdM_hazard_out),
     .reg_write_hazard(reg_write_hazard),
     .reg_write_en(reg_write_en),
@@ -237,6 +245,10 @@ MEM MEM(
     .wb_result_out(wb_result_out),
     .pc_4_out(pc_4_outM)
 );
+
+assign data_out = mem_write_data;
+assign addr = execute_result_out;
+assign funct3 = funct3_out_execute;
 
 assign wb_out = (wb_control_out==2'b00) ? wb_result_out: 
                 (wb_control_out==2'b01) ? mem_result_out:
@@ -273,20 +285,4 @@ always @(posedge clk) begin
     end
 end
 
-reg [15:0] unconditional_led_reg;
-
-reg [15:0] led_reg;
-
-always @(posedge clk) begin
-    if (reset) begin
-        led_reg <= 16'b0;
-    end 
-    // EĞER Writeback aşamasında bir register'a yazma yapılıyorsa (reg_write_en)
-    // VE yazılan register sıfırıncı register (x0) DEĞİLSE (rdW != 0)
-    else if (reg_write_en && (rdW != 5'd0)) begin
-        led_reg <= wb_out[15:0]; 
-    end
-end
-
-assign mem_out_data = led_reg;
 endmodule

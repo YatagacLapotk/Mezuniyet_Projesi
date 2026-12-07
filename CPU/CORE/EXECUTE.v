@@ -25,6 +25,7 @@ module EXECUTE (
     input branch,
     input jump,
     input req_dx,
+    input we_dx,
     input [1:0] forwardA,
     input [1:0] forwardB,
     input [`FUNCT3_WIDTH-1:0] funct3_in,
@@ -37,6 +38,7 @@ module EXECUTE (
     output [`DATA_WIDTH-1:0] pc_target_out,
     output pc_src,
     output reg req_xm,
+    output reg we_xm,
     output reg reg_writeM,
     output reg mem_writeM,
     output reg [`WB_CNTRL-1:0] wb_controlM,
@@ -123,7 +125,8 @@ always @(posedge clk) begin
         wb_controlM <= 0;
         pc_4_out<= 0;
         funct3_out <= 0;
-        req_dx <= 0;
+        req_xm <= 0;
+        we_xm <= 0;
     end
     else begin
         result_out <= result_out_reg; 
@@ -135,6 +138,7 @@ always @(posedge clk) begin
         pc_4_out <= pc_4;
         funct3_out <= funct3_in;
         req_xm <= req_dx;
+        we_xm <= we_dx;
     end
 end
 

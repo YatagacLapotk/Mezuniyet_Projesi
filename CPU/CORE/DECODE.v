@@ -37,6 +37,7 @@ module DECODE (
     output reg branch,
     output reg jump,
     output reg req,   //Okuma veya yazma isteği olup olmadığına bakıyor.
+    output  reg cpu_we,
     output [`ADDRESS_WIDTH-1:0] rs1D,
     output [`ADDRESS_WIDTH-1:0] rs2D
 );
@@ -93,6 +94,7 @@ reg mem_write_reg;
 reg branch_reg;
 reg jump_reg;
 reg req_reg;
+reg cpu_we_reg;
 
 
 assign opcode = instruction[6:0];
@@ -269,6 +271,8 @@ always @ (*) begin
     csr_rd          = (opcode == sys_logic) & (funct3 != 3'b000);
     csr_wr          = (opcode == sys_logic) & (funct3 != 3'b000) & ~((funct3[1] == 1'b1) & (rs1_addr == 5'b0));
     req_reg         = (opcode == l_logic) || (opcode == s_logic);
+    cpu_we_reg      = (opcode == s_logic);
+
 end
 
 //harris and  harris'in kitabına göre flushE yaptım çünkü çıkışları sadece sıfırlıyoruz. //Tamamdır.
@@ -294,6 +298,7 @@ always @ (posedge clk) begin
         pc_4_out       <= 0;
         funct3_out     <= 0;
         req            <= 0;
+        cpu_we         <= 0;
     end
     else begin
         rd1 <= rd1_wire;
@@ -316,6 +321,7 @@ always @ (posedge clk) begin
         pc_4_out <= pc_4;
         funct3_out <= funct3;
         req <= req_reg;
+        cpu_we <= cpu_we_reg;
     end
 end
 assign rs1D = rs1_addr;

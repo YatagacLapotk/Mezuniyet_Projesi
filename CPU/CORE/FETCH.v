@@ -10,11 +10,7 @@ module FETCH (
     input pc_src,
     input [`DATA_WIDTH-1:0] exception_handler_address,                          
     input [`DATA_WIDTH-1:0] branch_target,
-    // Program loader interface
-    input loader_we,
-    input load_done,                   
-    input [`DATA_WIDTH-1:0] loader_addr,
-    input [`DATA_WIDTH-1:0] loader_data,
+    input [`DATA_WIDTH-1:0] instruction_in;
     input cpu_halt,
     output reg [`DATA_WIDTH-1:0] instruction_out, 
     output reg [`DATA_WIDTH-1:0] pc_4_out, 
@@ -46,7 +42,7 @@ module FETCH (
         if (reset) begin
             pc_out_reg <= `FIRST_ADDR;
         end
-        else if(load_done)begin
+        else if(load_done)begin //Burasını şu anlık bırakıyorum, çünkü UART ve SPI arayüzlerini nasıl bir şekilde anlayıp onların bulunduğu memory kısmına gideceğiz bilmiyorum.
             pc_out_reg <= `UART_ADDR; 
         end
         else if (~stallF) begin
@@ -63,7 +59,7 @@ module FETCH (
         else if(~stallD)begin
             pc_4_out <= pc_4_out_reg;
             pc_out <= pc_out_reg;
-            instruction_out <= instruction_out_reg;
+            instruction_out <= instruction_in;
         end
     end
    
