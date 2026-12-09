@@ -6,12 +6,11 @@ module FETCH (
     input stallF,
     input stallD,
     input flushD,    
-    input exception,
     input pc_src,
-    input [`DATA_WIDTH-1:0] exception_handler_address,                          
     input [`DATA_WIDTH-1:0] branch_target,
     input [`DATA_WIDTH-1:0] instruction_in;
     input cpu_halt,
+    output     [`DATA_WIDTH-1:0] r_addr,
     output reg [`DATA_WIDTH-1:0] instruction_out, 
     output reg [`DATA_WIDTH-1:0] pc_4_out, 
     output reg [`DATA_WIDTH-1:0] pc_out 
@@ -19,10 +18,8 @@ module FETCH (
 
     wire [31:0] pc;
     wire [31:0] pc_4_out_reg;
-    wire [31:0] instruction_out_reg;
     reg [31:0] pc_out_reg;
 
-    wire [`DATA_WIDTH-1:0] cache_w_addr = (loader_we) ? loader_addr : exception_handler_address;
 
     I_CACHE I_CACHE(
         .clk(clk),
@@ -35,8 +32,7 @@ module FETCH (
     );
     
 
-    assign pc = (exception) ? exception_handler_address :
-                (pc_src) ? (branch_target) : (pc_4_out_reg);
+    assign pc = (pc_src) ? (branch_target) : (pc_4_out_reg);
     //PC
     always @(posedge clk) begin
         if (reset) begin
@@ -49,6 +45,7 @@ module FETCH (
             pc_out_reg <= pc;
         end
     end 
+    assign r_addr = pc_out_reg>>2;
     assign pc_4_out_reg = pc_out_reg + 4;
     always @(posedge clk) begin
         if (flushD) begin
